@@ -1,7 +1,7 @@
 # Bambu Lab X2D: make the aux fans follow your filament setting
 
-On the X2D, the filament profile's **Auxiliary part cooling fan** setting is ignored. After
-the first layer the aux fans run between 70% and 100% for PLA, whatever you set. These
+On the X2D, the filament profile's **Auxiliary part cooling fan** setting is ignored.
+After the first layer the aux fans run between 70% and 100% for PLA, whatever you set. These
 printer presets fix that, so the aux fan speed in your filament profile is the speed the
 printer uses.
 
@@ -42,7 +42,11 @@ presets inherit everything else from Bambu's stock X2D presets, and the exhaust 
    from other tabs), then **File → Import → Import Configs** and pick the file.
 3. Select **"Bambu Lab X2D 0.4 nozzle - aux fan follows filament"** (or your size) as the
    printer. Check the plate type: it may switch to Engineering Plate the first time.
-4. Set **Auxiliary part cooling fan** in your filament profile to the speed you want.
+4. In your filament profile, open **Cooling → Auxiliary part cooling fan** and set
+   **Linear ramp up → ramp up to** to the speed you want. That number is the one the
+   printer now uses. **Initial layer fan** sets the first layer.
+
+   <img src="images/filament-aux-fan-setting.png" alt="Filament settings, Cooling tab: Auxiliary part cooling fan, ramp up to 30%" width="600">
 
 For PETG, Bambu's own X2D PETG profiles already ask for 0%; with this preset the printer
 now follows that.
@@ -50,8 +54,14 @@ now follows that.
 ## Check that it works
 
 - **On the printer:** after the first layer or two, the Left (Aux) and Right (Aux) fans
-  should show your filament's setting. Tested on an X2D with a 0.4 nozzle: PLA set to 30%
-  gave 30% on both aux fans; the stock preset with the same filament gave 70%.
+  should show your filament's setting. Tested on an X2D with a 0.4 nozzle, Bambu PLA Basic
+  with the aux fan set to 30%:
+
+  | Stock X2D preset | This preset |
+  |---|---|
+  | <img src="images/before-stock-preset-70.png" alt="Stock preset: Left and Right aux fans at 70%" width="380"> | <img src="images/after-fixed-preset-30.png" alt="Fixed preset: Left and Right aux fans at 30%" width="380"> |
+  | Aux fans at **70%**, ignoring the 30% setting | Aux fans at **30%**, as set |
+
 - **In the G-code:** slice, export the plate's G-code, and search for `M142 P1`. The `U`
   and `V` values should equal your setting (30% → `U0.3 V0.3`).
 
