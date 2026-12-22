@@ -40,8 +40,15 @@ presets inherit everything else from Bambu's stock X2D presets, and the exhaust 
 1. Download the preset for your nozzle size from [`presets/`](presets/).
 2. In Bambu Studio, **switch to the Prepare tab** (the import reports "0 configs imported"
    from other tabs), then **File → Import → Import Configs** and pick the file.
-3. Select **"Bambu Lab X2D 0.4 nozzle - aux fan follows filament"** (or your size) as the
-   printer. Check the plate type: it may switch to Engineering Plate the first time.
+3. In the printer dropdown, select **"Bambu Lab X2D 0.4 nozzle - aux fan follows filament"**
+   (or your size) under **User presets**. Check the plate type: it may switch to
+   Engineering Plate the first time.
+
+   <img src="images/printer-preset-menu.png" alt="Printer dropdown with the imported preset under User presets" width="500">
+
+   Each preset is tied to one nozzle size. Changing the **Diameter** dropdown switches back
+   to Bambu's stock "Bambu Lab X2D" preset, so import the preset for each nozzle size you
+   use and select it again after changing nozzles.
 4. In your filament profile, open **Cooling → Auxiliary part cooling fan** and set
    **Linear ramp up → ramp up to** to the speed you want. That number is the one the
    printer now uses. **Initial layer fan** sets the first layer.
