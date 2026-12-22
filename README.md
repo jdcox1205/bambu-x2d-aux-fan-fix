@@ -11,8 +11,11 @@ it as presets you can import.
 
 ## The cause
 
-The X2D's **Layer change G-code** and **Change filament G-code** hand the aux fans to the
-printer's chamber autocooling on every layer:
+For the first layer, the X2D's **Layer change G-code** sets the aux fans to your filament's
+**Initial layer fan** speed. On the layer after that, it hands the fans over to the
+printer's chamber autocooling with one `M142 P1` command, and the printer keeps those
+limits for the rest of the print. **Change filament G-code** sends the same command again
+after every filament change:
 
 ```gcode
 M142 P1 R30 S40 U{max_additional_fan/100.0} V1.0 O45 ; set PLA/TPU ND0.4 chamber autocooling
@@ -21,7 +24,8 @@ M142 P1 R30 S40 U{max_additional_fan/100.0} V1.0 O45 ; set PLA/TPU ND0.4 chamber
 `U` is the lowest the aux fans may run and `V` the highest. `V` is hardcoded (1.0 = 100%
 for PLA/TPU, 0.5 = 50% for PETG), and `U` doesn't come from your filament's aux fan
 setting either. Slicing the same PLA project with the aux fan at 0% and at 70% gives
-identical G-code: `U0.7 V1.0` on every layer.
+identical G-code: `U0.7 V1.0` in every `M142 P1` line. On the printer that showed as the
+aux fans sitting at 70% (with the chamber cool, the printer stayed at the low limit).
 
 ## The fix
 
