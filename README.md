@@ -27,7 +27,9 @@ and at 70%, and both slices had `U0.7 V1.0` in every `M142 P1` line.
 
 ## The fix
 
-The presets change every `M142 P1` line to use the aux fan setting for both limits:
+Autocooling picks an aux fan speed between the `U` and `V` limits. The presets set both
+limits to the aux fan setting, so autocooling has no room to raise the aux fans above
+your setting during the print. The presets change every `M142 P1` line to this:
 
 ```gcode
 M142 P1 R30 S40 U{additional_cooling_fan_speed[current_filament_id]/100.0} V{additional_cooling_fan_speed[current_filament_id]/100.0} O45
@@ -37,6 +39,33 @@ The Change filament G-code uses `next_filament_id` in place of `current_filament
 The presets change nothing else and inherit every other setting from Bambu's stock X2D
 presets. The exhaust fan line, `M142 P6`, stays as it is, so the exhaust fan still cools
 the chamber when it gets warm.
+
+## Which materials this affects
+
+The X2D's G-code puts every print into one of three groups. I sorted Bambu's X2D filament
+profiles into these groups by reading their settings.
+
+1. **Materials with a heated chamber.** This group is ABS, ASA, PC, PA, PPA, PET-CF and
+   their CF and GF versions. Their profiles set a chamber temperature of 50 to 65 °C. At
+   40 °C or more, the start G-code turns the aux fans off and the `M142 P1` line is never
+   sent. The presets change nothing for this group.
+2. **Materials that soften at 50 °C or below.** This group is PLA, most TPU, PVA, PE, PP,
+   PHA, EVA and BVOH. They use the `M142 P1` line with a 100% upper limit. Most of these
+   profiles set the aux fan to 70%, and some PLA profiles set 75 or 80%. PLA-CF and
+   PLA-AERO set 0%, but the stock preset still allows up to 100% for them.
+3. **Materials that soften above 50 °C without a heated chamber.** This group is PETG,
+   PETG-CF, PCTG and HIPS, and one TPU profile. They use the `M142 P1` line with a 50%
+   upper limit. Nearly all of these profiles set the aux fan to 0%. The TPU profile sets
+   70%, so on the stock preset its aux fans can't go above 50%, and these presets raise
+   them to 70%.
+
+The printer picks one group for the whole print. The G-code uses the lowest softening
+temperature of all the filaments in the project, so a PLA and PETG print uses group 2,
+even while it prints PETG. One filament from group 1 puts the whole print in group 1.
+
+In groups 2 and 3, the presets matter most when you change the aux fan setting from the
+profile's default. I tested PLA from group 2 and Bambu PETG from group 3 on a printer. I
+have not tested the other materials.
 
 ## Install
 
@@ -59,8 +88,11 @@ the chamber when it gets warm.
 
    <img src="images/filament-aux-fan-setting.png" alt="Filament settings, Cooling tab: Auxiliary part cooling fan, ramp up to 30%" width="600">
 
-Bambu's own X2D PETG profiles set the aux fan to 0%. With these presets, the printer
-follows that setting.
+Bambu's own X2D PETG profiles set the aux fan to 0%. The stock G-code sets the highest
+speed for PETG to 50%, but in my tests the stock preset kept the aux fans at 0% for Bambu
+PETG, including a 3 hour print with the door closed. For Bambu PETG at its default
+setting, the stock preset already works. The fix makes the biggest difference for PLA,
+and for any filament where you change the aux fan setting from Bambu's default.
 
 ## Check that it works
 
@@ -73,8 +105,10 @@ follows that setting.
   | <img src="images/before-stock-preset-70.png" alt="Stock preset: Left and Right aux fans at 70%" width="380"> | <img src="images/after-fixed-preset-30.png" alt="Fixed preset: Left and Right aux fans at 30%" width="380"> |
   | Aux fans at 70%. The 30% setting has no effect. | Aux fans at 30%. |
 
-  I also printed PETG with the fixed preset and Bambu's PETG aux fan setting of 0%. After
-  the first few layers, both aux fans went to 0% and stayed there.
+  I also printed Bambu PETG with its default aux fan setting of 0%, with each preset. Every
+  time, the aux fans went to 0% after the first few layers and stayed there. The longest
+  stock preset print ran 3 hours with the door closed, and the aux fans stayed at 0% the
+  whole time.
 
 - **In the G-code.** Slice, export the plate's G-code, and search for `M142 P1`. The `U`
   and `V` values equal the aux fan setting. A setting of 30% gives `U0.3 V0.3`.
